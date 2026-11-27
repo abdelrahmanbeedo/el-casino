@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { Coins, Home, LogOut, Menu, Users, X, Trophy, PlusCircle } from 'lucide-react'
+import { Home, LogOut, Menu, PlusCircle, Trophy, Users, X } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 
 const links = [
   { to: '/', label: 'Home', icon: Home },
   { to: '/groups', label: 'Groups', icon: Users },
-  { to: '/create-bet', label: 'Create Bet', icon: PlusCircle },
+  { to: '/create-bet', label: 'Create bet', icon: PlusCircle },
   { to: '/leaderboard', label: 'Leaderboard', icon: Trophy },
 ]
 
@@ -20,70 +20,67 @@ export default function NavigationBar() {
     navigate('/login')
   }
 
+  const displayName = profile?.username || user?.email?.split('@')[0] || 'Player'
+
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-deep/80 backdrop-blur-xl">
-      <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
-        <Link to="/" className="group flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-vibrant font-black text-white shadow-lg">E</span>
-          <span className="text-xl font-black italic tracking-tight text-white group-hover:text-bright">EL-CASINO</span>
+    <header className="site-header nav">
+      <a className="skip-link" href="#main">Skip to content</a>
+      <nav className="wrap site-nav" aria-label="Main navigation">
+        <Link to="/" className="brand" onClick={() => setOpen(false)}>
+          <span className="brand-mark" aria-hidden="true">E</span>
+          <span className="brand-name">EL-CASINO</span>
         </Link>
 
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="nav-list">
           {links.map(({ to, label, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === '/'}
-              className={({ isActive }) =>
-                `flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
-                  isActive ? 'bg-primary/25 text-bright' : 'text-muted hover:bg-white/5 hover:text-white'
-                }`
-              }
-            >
-              <Icon className="h-4 w-4" />
-              {label}
+            <NavLink key={to} to={to} end={to === '/'} className="nav-link">
+              <Icon size={15} strokeWidth={1.8} aria-hidden="true" />
+              <span>{label}</span>
             </NavLink>
           ))}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="header-actions">
           {user ? (
             <>
-              <Link to="/profile" className="hidden items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold sm:flex">
-                <span className="grid h-6 w-6 place-items-center rounded-full bg-primary text-xs font-black">
-                  {(profile?.username || user.email || 'P')[0].toUpperCase()}
-                </span>
-                <span className="max-w-24 truncate">{profile?.username || user.email?.split('@')[0]}</span>
-                <Coins className="h-4 w-4 text-bright" />
+              <Link to="/profile" className="account-chip" onClick={() => setOpen(false)}>
+                <span className="avatar" aria-hidden="true">{displayName[0].toUpperCase()}</span>
+                <span>{displayName}</span>
               </Link>
-              <button onClick={handleSignOut} title="Sign out" className="rounded-full p-2 text-muted hover:bg-white/10 hover:text-white">
-                <LogOut className="h-5 w-5" />
+              <button type="button" className="icon-button" onClick={handleSignOut} aria-label="Sign out" title="Sign out">
+                <LogOut size={17} strokeWidth={1.8} aria-hidden="true" />
               </button>
             </>
           ) : (
-            <Link to="/login" className="rounded-full bg-vibrant px-5 py-2 text-sm font-bold text-white shadow-[0_4px_0_#c24e12]">
-              Sign in
-            </Link>
+            <Link to="/login" className="btn btn--primary btn--sm">Sign in</Link>
           )}
-          <button className="rounded-full p-2 text-white md:hidden" onClick={() => setOpen((v) => !v)} aria-label="Menu">
-            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          <button
+            type="button"
+            className="icon-button menu-button"
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+          >
+            {open ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
           </button>
         </div>
       </nav>
 
       {open && (
-        <div className="border-t border-white/10 bg-deep px-5 py-4 md:hidden">
+        <div className="mobile-menu wrap" id="mobile-nav">
           {links.map(({ to, label, icon: Icon }) => (
-            <Link key={to} to={to} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-muted hover:bg-white/5 hover:text-white">
-              <Icon className="h-5 w-5" />
-              {label}
-            </Link>
+            <NavLink key={to} to={to} end={to === '/'} className="nav-link" onClick={() => setOpen(false)}>
+              <span className="mobile-nav-item">
+                <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
+                {label}
+              </span>
+            </NavLink>
           ))}
           {user && (
-            <Link to="/profile" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-muted hover:bg-white/5 hover:text-white">
-              <Users className="h-5 w-5" />
-              Profile
-            </Link>
+            <NavLink to="/profile" className="nav-link" onClick={() => setOpen(false)}>
+              <span className="mobile-nav-item">Profile</span>
+            </NavLink>
           )}
         </div>
       )}

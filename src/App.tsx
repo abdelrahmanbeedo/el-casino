@@ -13,11 +13,9 @@ import Profile from './pages/Profile'
 
 function Loading() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-primary/30 border-t-vibrant" />
-        <p className="mt-4 font-bold tracking-widest text-muted">LOADING EL-CASINO...</p>
-      </div>
+    <div className="loading-screen">
+      <span className="brand-mark" aria-hidden="true">E</span>
+      <p className="eyebrow">Loading EL-CASINO</p>
     </div>
   )
 }
@@ -31,10 +29,16 @@ function Protected({ children }: { children: React.ReactNode }) {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-background">
+    <>
       <NavigationBar />
-      {children}
-    </div>
+      <main id="main">{children}</main>
+      <footer className="app-footer closing">
+        <div className="wrap">
+          <span>EL-CASINO · virtual coins only</span>
+          <span>Built for group chats</span>
+        </div>
+      </footer>
+    </>
   )
 }
 

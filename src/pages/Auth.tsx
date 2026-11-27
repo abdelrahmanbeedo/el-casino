@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Coins, Sparkles, Trophy, Users } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
+import NavigationBar from '../components/layout/navigation-bar'
+import { Alert } from '../components/ui/alert'
 import { ELButton } from '../components/ui/button'
+import { Field } from '../components/ui/field'
 import { useAuth } from '../hooks/useAuth'
 
 type Mode = 'login' | 'register' | 'forgot'
@@ -19,8 +22,8 @@ export default function Auth({ mode }: { mode: Mode }) {
   const isLogin = mode === 'login'
   const isForgot = mode === 'forgot'
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault()
     setError('')
     setMessage('')
     setBusy(true)
@@ -44,103 +47,117 @@ export default function Auth({ mode }: { mode: Mode }) {
     }
   }
 
-  return (
-    <div className="grid min-h-screen bg-background lg:grid-cols-2">
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-primary via-deep to-vibrant p-12 lg:flex">
-        <Link to="/" className="flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-bright font-black text-deep">E</span>
-          <span className="text-2xl font-black italic text-white">EL-CASINO</span>
-        </Link>
+  const title = isForgot ? 'Reset password' : isLogin ? 'Welcome back' : 'Create your account'
+  const subtitle = isForgot
+    ? 'Enter the email on your account. We will send a reset link.'
+    : isLogin
+      ? 'Sign in to see your groups, bets and standings.'
+      : 'Pick a username, add an email, and start with 1,000 coins in every group you join.'
 
-        <div className="relative z-10 max-w-lg">
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-bold text-bright">
-            <Sparkles className="h-4 w-4" /> The group chat has a new scoreboard
-          </p>
-          <h1 className="text-5xl font-black leading-[0.95] tracking-tight text-white">
-            WHAT'S THE<br />MOVE <span className="text-bright">TODAY?</span>
-          </h1>
-          <p className="mt-6 text-lg text-white/80">
-            Make predictions with your friends. Brag when you're right. Pay the price when you're not.
-          </p>
-          <div className="mt-10 grid grid-cols-3 gap-4">
-            {[
-              { icon: Users, label: 'Private groups', value: '1000 coins each' },
-              { icon: Coins, label: 'Virtual bets', value: 'Zero real money' },
-              { icon: Trophy, label: 'Live standings', value: 'All-time bragging' },
-            ].map(({ icon: Icon, label, value }) => (
-              <div key={label} className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur">
-                <Icon className="mb-3 h-6 w-6 text-bright" />
-                <p className="text-sm font-bold text-white">{label}</p>
-                <p className="text-xs text-white/60">{value}</p>
+  return (
+    <>
+      <NavigationBar />
+      <main>
+        <section className="auth-hero hero" data-enter aria-labelledby="auth-statement">
+          <div className="wrap hero-text">
+            <div className="auth-grid">
+              <div className="auth-copycol">
+                <div>
+                  <p className="eyebrow" data-enter-step="2">Private prediction leagues</p>
+                  <h1 id="auth-statement" className="auth-statement" data-enter-step="3">
+                    Social prediction league <em>for friends.</em>
+                  </h1>
+                  <p className="auth-copy" data-enter-step="4">
+                    Create a group, set the odds, and put virtual coins on what you think happens next. The standings update when the bet closes.
+                  </p>
+                </div>
+
+                <div className="preview" aria-label="EL-CASINO bet board preview" data-enter-step="4">
+                  <div className="preview-head">
+                    <span>Open bet</span>
+                    <span className="chip chip--live">Live</span>
+                  </div>
+                  <div className="preview-row">
+                    <strong>Will the group get the call right?</strong>
+                    <span>2 outcomes</span>
+                  </div>
+                  <div className="preview-row">
+                    <span className="outcome-list">
+                      <span className="outcome-chip">Yes <b>2.0x</b></span>
+                      <span className="outcome-chip">No <b>2.0x</b></span>
+                    </span>
+                    <span>1,000 coins</span>
+                  </div>
+                </div>
+
+                <div className="auth-proof" data-moment="counter-rolls" data-enter-step="4">
+                  <div className="metric metric--coin">
+                    <p className="metric-value t-stat">1000</p>
+                    <p className="metric-label">Coins per group</p>
+                  </div>
+                  <div className="metric">
+                    <p className="metric-value t-stat">0</p>
+                    <p className="metric-label">Real money used</p>
+                  </div>
+                  <div className="metric">
+                    <p className="metric-value t-stat">3</p>
+                    <p className="metric-label">Things you can do</p>
+                  </div>
+                </div>
               </div>
-            ))}
+
+              <div className="auth-formcol" aria-label="Account access">
+                <div className="auth-form">
+                  <p className="auth-title">{title}</p>
+                  <p className="auth-subtitle">{subtitle}</p>
+
+                  {error && <div className="alert alert--error" style={{ marginTop: 20 }}>{error}</div>}
+                  {message && <div className="alert alert--info" style={{ marginTop: 20 }}>{message}</div>}
+
+                  <form onSubmit={submit} className="form-grid" style={{ marginTop: 28 }}>
+                    {!isLogin && !isForgot && (
+                      <Field label="Username">
+                        <input className="input" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="coolkid42" required minLength={3} autoComplete="username" />
+                      </Field>
+                    )}
+                    <Field label="Email">
+                      <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required autoComplete="email" />
+                    </Field>
+                    {!isForgot && (
+                      <Field label="Password">
+                        <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" required minLength={6} autoComplete={isLogin ? 'current-password' : 'new-password'} />
+                      </Field>
+                    )}
+                    <ELButton type="submit" size="large" fullWidth disabled={busy}>
+                      {busy ? 'Working…' : isForgot ? 'Send reset link' : isLogin ? 'Sign in' : 'Create account'}
+                      {!busy && <ArrowRight size={17} aria-hidden="true" />}
+                    </ELButton>
+                  </form>
+
+                  <div className="auth-links">
+                    {isLogin ? (
+                      <>
+                        <Link to="/forgot-password">Forgot password?</Link>
+                        <Link to="/register">Create an account</Link>
+                      </>
+                    ) : (
+                      <Link to="/login">{isForgot ? 'Back to sign in' : 'Already have an account? Sign in'}</Link>
+                    )}
+                  </div>
+
+                  <p className="auth-footnote">Virtual coins only · No real money</p>
+                </div>
+              </div>
+            </div>
           </div>
+        </section>
+      </main>
+      <footer className="app-footer closing">
+        <div className="wrap">
+          <span>EL-CASINO · virtual coins only</span>
+          <span>Built for group chats</span>
         </div>
-        <p className="text-sm text-white/50">Built for the group chat. Not a gambling product.</p>
-        <div className="absolute -bottom-32 -right-24 h-96 w-96 rounded-full bg-bright/20 blur-3xl" />
-        <div className="absolute -left-20 top-20 h-72 w-72 rounded-full bg-vibrant/30 blur-3xl" />
-      </div>
-
-      <div className="flex items-center justify-center px-6 py-12">
-        <div className="w-full max-w-md">
-          <div className="mb-8">
-            <h2 className="text-3xl font-black text-white">
-              {isForgot ? 'Reset password' : isLogin ? 'Welcome back' : 'Join the casino'}
-            </h2>
-            <p className="mt-2 text-muted">
-              {isForgot ? "We'll send you a link to set a new password." : isLogin ? 'Sign in to see your groups and bets.' : 'Create your account. It takes 10 seconds.'}
-            </p>
-          </div>
-
-          {error && <div className="mb-4 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{error}</div>}
-          {message && <div className="mb-4 rounded-xl border border-bright/30 bg-bright/10 px-4 py-3 text-sm text-bright">{message}</div>}
-
-          <form onSubmit={submit} className="space-y-5">
-            {!isLogin && !isForgot && (
-              <Field label="Username">
-                <input value={username} onChange={(e) => setUsername(e.target.value)} placeholder="coolkid42" required minLength={3} className={inputClass} />
-              </Field>
-            )}
-            <Field label="Email">
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required className={inputClass} />
-            </Field>
-            {!isForgot && (
-              <Field label="Password">
-                <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" required minLength={6} className={inputClass} />
-              </Field>
-            )}
-            <ELButton type="submit" fullWidth size="large" disabled={busy}>
-              {busy ? 'One sec...' : isForgot ? 'Send reset link' : isLogin ? 'Sign in' : 'Create account'}
-              {!busy && <ArrowRight className="h-5 w-5" />}
-            </ELButton>
-          </form>
-
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
-            {isLogin ? (
-              <>
-                <Link to="/forgot-password" className="hover:text-bright">Forgot password?</Link>
-                <Link to="/register" className="font-bold text-bright hover:underline">New here? Create an account</Link>
-              </>
-            ) : (
-              <Link to="/login" className="font-bold text-bright hover:underline">
-                {isForgot ? 'Back to sign in' : 'Already have an account? Sign in'}
-              </Link>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-const inputClass =
-  'w-full rounded-xl border border-primary/25 bg-white/5 px-4 py-3 text-white placeholder:text-muted/50 outline-none transition focus:border-vibrant focus:ring-2 focus:ring-vibrant/20'
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="block">
-      <span className="mb-2 block text-sm font-bold text-muted">{label}</span>
-      {children}
-    </label>
+      </footer>
+    </>
   )
 }

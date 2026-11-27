@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { Coins, Plus, Ticket, Users } from 'lucide-react'
-import { ELCard } from '../components/ui/card'
+import { Alert } from '../components/ui/alert'
+import { EmptyState } from '../components/ui/empty-state'
+import { PageHeader } from '../components/ui/page-header'
 import { useAuth } from '../hooks/useAuth'
 import { getGroups, getWallets } from '../lib/data'
 import type { Group, Wallet } from '../lib/types'
 
 export default function Groups() {
   const { user } = useAuth()
-  const navigate = useNavigate()
   const [groups, setGroups] = useState<Group[]>([])
   const [wallets, setWallets] = useState<Wallet[]>([])
   const [loading, setLoading] = useState(true)
@@ -23,62 +24,71 @@ export default function Groups() {
   }, [user])
 
   return (
-    <main className="mx-auto max-w-7xl px-5 py-12">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="mb-2 text-sm font-bold uppercase tracking-widest text-vibrant">Your circle</p>
-          <h1 className="text-4xl font-black text-white">Groups</h1>
-          <p className="mt-2 text-muted">Each group has its own coins, bets and bragging rights.</p>
-        </div>
-        <div className="flex gap-3">
-          <button onClick={() => navigate('/join-group')} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-3 text-sm font-bold text-white hover:bg-white/10">
-            <Ticket className="h-4 w-4" /> Join with code
-          </button>
-          <button onClick={() => navigate('/create-group')} className="inline-flex items-center gap-2 rounded-full bg-vibrant px-5 py-3 text-sm font-black text-white shadow-[0_5px_0_#c24e12]">
-            <Plus className="h-4 w-4" /> New group
-          </button>
-        </div>
-      </div>
+    <div className="page">
+      <div className="wrap">
+        <PageHeader
+          eyebrow="Your circle"
+          title="Groups"
+          lead="Each group has its own coins, bets and standings. Invite codes keep the league private."
+          actions={
+            <>
+              <Link to="/join-group" className="btn btn--secondary"><Ticket size={16} aria-hidden="true" /> Join with code</Link>
+              <Link to="/create-group" className="btn btn--primary"><Plus size={16} aria-hidden="true" /> New group</Link>
+            </>
+          }
+        />
 
-      {error && <div className="mb-6 rounded-xl border border-red-400/30 bg-red-500/10 px-5 py-4 text-sm text-red-300">{error}</div>}
+        {error && <div className="alert alert--error" style={{ marginTop: 24 }}>{error}</div>}
 
-      {loading ? (
-        <p className="py-20 text-center text-muted">Loading groups...</p>
-      ) : groups.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-primary/30 py-20 text-center">
-          <Users className="mx-auto mb-4 h-12 w-12 text-primary" />
-          <h2 className="text-xl font-black text-white">No groups yet</h2>
-          <p className="mt-2 text-muted">Gather your crew and start a private prediction league.</p>
-          <Link to="/create-group" className="mt-6 inline-block rounded-full bg-primary px-6 py-3 font-bold text-white">Create your first group</Link>
-        </div>
-      ) : (
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {groups.map((group) => {
-            const wallet = wallets.find((w) => w.group_id === group.id)
-            return (
-              <ELCard key={group.id} className="flex flex-col">
-                <div className="flex items-start justify-between">
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-primary to-vibrant font-black text-white">{group.name[0].toUpperCase()}</span>
-                  <span className="rounded-full bg-bright/15 px-3 py-1 font-mono text-xs font-bold text-bright">{group.code}</span>
-                </div>
-                <h2 className="mt-5 text-xl font-black text-white">{group.name}</h2>
-                <p className="mt-1 flex-1 text-sm text-muted">{group.description || 'No description yet.'}</p>
-                <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-5">
-                  <div>
-                    <p className="text-xs uppercase tracking-wider text-muted">Your balance</p>
-                    <p className="flex items-center gap-2 text-2xl font-black text-bright"><Coins className="h-5 w-5" /> {wallet?.balance ?? 1000}</p>
+        {loading ? (
+          <p className="section-note" style={{ padding: '64px 0', textAlign: 'center' }}>Loading groups…</p>
+        ) : groups.length === 0 ? (
+          <div style={{ marginTop: 32 }}>
+            <EmptyState icon={Users} title="No groups yet" text="Gather your crew and start a private prediction league." action="/create-group" actionLabel="Create your first group" />
+          </div>
+        ) : (
+          <section className="section">
+            <div className="section-head">
+              <h2 className="section-title">All groups</h2>
+              <span className="section-note">{groups.length} total</span>
+            </div>
+            <div className="grid-cards">
+              {groups.map((group) => {
+                const wallet = wallets.find((item) => item.group_id === group.id)
+                return (
+                  <div key={group.id} className="surface">
+                    <div className="surface-head">
+                      <span className="row-avatar" aria-hidden="true">{group.name[0].toUpperCase()}</span>
+                      <span className="chip">{group.code}</span>
+                    </div>
+                    <h3 className="surface-title"><Link to="/groups" className="link">{group.name}</Link></h3>
+                    <p className="section-note" style={{ marginTop: 6 }}>{group.description || 'Private prediction league'}</p>
+
+                    <div className="list" style={{ marginTop: 20 }}>
+                      <div className="list-row">
+                        <span className="row-sub">Your balance</span>
+                        <span className="row-value">{wallet?.balance ?? 1000}</span>
+                      </div>
+                      <div className="list-row">
+                        <span className="row-sub">Coins won</span>
+                        <span className="row-value text-positive">{wallet?.total_won ?? 0}</span>
+                      </div>
+                      <div className="list-row">
+                        <span className="row-sub">Coins lost</span>
+                        <span className="row-value text-negative">{wallet?.total_lost ?? 0}</span>
+                      </div>
+                    </div>
+
+                    <Link to="/create-bet" className="btn btn--secondary btn--block" style={{ marginTop: 16 }}>
+                      <Coins size={15} aria-hidden="true" /> Create a bet
+                    </Link>
                   </div>
-                  <Link to="/create-bet" className="rounded-full bg-primary/25 px-4 py-2 text-sm font-bold text-white hover:bg-primary/40">Create bet</Link>
-                </div>
-                <div className="mt-4 flex gap-4 text-xs text-muted">
-                  <span>Won: <b className="text-emerald-400">{wallet?.total_won ?? 0}</b></span>
-                  <span>Lost: <b className="text-red-400">{wallet?.total_lost ?? 0}</b></span>
-                </div>
-              </ELCard>
-            )
-          })}
-        </div>
-      )}
-    </main>
+                )
+              })}
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
   )
 }

@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Coins, LogOut, Save, Trophy, UserCircle, Users } from 'lucide-react'
-import { ELCard } from '../components/ui/card'
+import { Link, useNavigate } from 'react-router-dom'
+import { Coins, LogOut, Save, Trophy, Users } from 'lucide-react'
+import { Alert } from '../components/ui/alert'
+import { ELButton } from '../components/ui/button'
+import { Field } from '../components/ui/field'
+import { PageHeader } from '../components/ui/page-header'
 import { useAuth } from '../hooks/useAuth'
 import { getGroups, getWallets, updateUsername } from '../lib/data'
 import type { Group, Wallet } from '../lib/types'
 
 export default function Profile() {
   const { user, profile, signOut, refreshProfile } = useAuth()
+  const navigate = useNavigate()
   const [username, setUsername] = useState('')
   const [groups, setGroups] = useState<Group[]>([])
   const [wallets, setWallets] = useState<Wallet[]>([])
@@ -42,84 +46,102 @@ export default function Profile() {
     }
   }
 
-  const totalWon = wallets.reduce((s, w) => s + w.total_won, 0)
-  const totalLost = wallets.reduce((s, w) => s + w.total_lost, 0)
+  const handleSignOut = async () => {
+    await signOut()
+    navigate('/login')
+  }
+
+  const totalWon = wallets.reduce((sum, wallet) => sum + wallet.total_won, 0)
+  const totalLost = wallets.reduce((sum, wallet) => sum + wallet.total_lost, 0)
+  const displayName = profile?.username || user?.email?.split('@')[0] || 'Player'
 
   return (
-    <main className="mx-auto max-w-4xl px-5 py-12">
-      <p className="mb-2 text-sm font-bold uppercase tracking-widest text-vibrant">Your corner</p>
-      <h1 className="text-4xl font-black text-white">Profile</h1>
+    <div className="page">
+      <div className="wrap">
+        <PageHeader
+          eyebrow="Your account"
+          title="Profile"
+          lead="Your username and coin balances across every group."
+          actions={<Link to="/groups" className="btn btn--secondary"><Users size={16} aria-hidden="true" /> My groups</Link>}
+        />
 
-      {error && <div className="mt-6 rounded-xl border border-red-400/30 bg-red-500/10 px-5 py-4 text-sm text-red-300">{error}</div>}
-      {message && <div className="mt-6 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-5 py-4 text-sm text-emerald-300">{message}</div>}
+        {error && <div className="alert alert--error" style={{ marginTop: 24 }}>{error}</div>}
+        {message && <div className="alert alert--success" style={{ marginTop: 24 }}>{message}</div>}
 
-      <div className="mt-8 grid gap-6 md:grid-cols-3">
-        <ELCard className="md:col-span-1">
-          <div className="grid h-20 w-20 place-items-center rounded-3xl bg-gradient-to-br from-primary to-vibrant text-3xl font-black text-white">
-            {(profile?.username || user?.email || 'P')[0].toUpperCase()}
-          </div>
-          <h2 className="mt-5 break-all text-2xl font-black text-white">{profile?.username || 'Player'}</h2>
-          <p className="mt-1 break-all text-sm text-muted">{user?.email}</p>
-          <div className="mt-6 grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-xl bg-primary/15 p-3">
-              <p className="text-lg font-black text-white">{groups.length}</p>
-              <p className="text-[10px] uppercase tracking-wide text-muted">Groups</p>
-            </div>
-            <div className="rounded-xl bg-emerald-500/15 p-3">
-              <p className="text-lg font-black text-emerald-400">{totalWon}</p>
-              <p className="text-[10px] uppercase tracking-wide text-muted">Won</p>
-            </div>
-            <div className="rounded-xl bg-red-500/15 p-3">
-              <p className="text-lg font-black text-red-400">{totalLost}</p>
-              <p className="text-[10px] uppercase tracking-wide text-muted">Lost</p>
-            </div>
-          </div>
-          <button onClick={signOut} className="mt-7 flex w-full items-center justify-center gap-2 rounded-full border border-red-400/30 py-3 text-sm font-bold text-red-300 hover:bg-red-500/10">
-            <LogOut className="h-4 w-4" /> Sign out
-          </button>
-        </ELCard>
+        <section className="split" style={{ marginTop: 32 }}>
+          <div className="surface">
+            <span className="row-avatar" style={{ width: 72, height: 72, fontSize: 24 }} aria-hidden="true">{displayName[0].toUpperCase()}</span>
+            <h2 className="surface-title" style={{ marginTop: 20, fontSize: 26 }}>{displayName}</h2>
+            <p className="section-note" style={{ marginTop: 4 }}>{user?.email}</p>
 
-        <div className="space-y-6 md:col-span-2">
-          <ELCard>
-            <h3 className="mb-5 flex items-center gap-2 text-xl font-black text-white"><UserCircle className="h-5 w-5 text-vibrant" /> Edit profile</h3>
-            <label className="block">
-              <span className="mb-2 block text-sm font-bold text-muted">Username</span>
-              <input value={username} onChange={(e) => setUsername(e.target.value)} minLength={3} maxLength={30} className={inputClass} />
-            </label>
-            <button onClick={save} disabled={busy || username === profile?.username} className="mt-5 inline-flex items-center gap-2 rounded-full bg-vibrant px-6 py-3 text-sm font-black text-white shadow-[0_4px_0_#c24e12] disabled:opacity-40">
-              <Save className="h-4 w-4" /> {busy ? 'Saving...' : 'Save changes'}
-            </button>
-          </ELCard>
-
-          <ELCard>
-            <h3 className="mb-5 flex items-center gap-2 text-xl font-black text-white"><Coins className="h-5 w-5 text-bright" /> Your wallets</h3>
-            {wallets.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted">No wallets yet.</p>
-            ) : (
-              <div className="space-y-2">
-                {wallets.map((w) => {
-                  const group = groups.find((g) => g.id === w.group_id)
-                  return (
-                    <div key={w.id} className="flex items-center justify-between rounded-xl bg-white/5 px-4 py-3">
-                      <div>
-                        <p className="font-bold text-white">{group?.name || 'Group'}</p>
-                        <p className="font-mono text-xs text-muted">{group?.code || '—'}</p>
-                      </div>
-                      <span className="text-xl font-black text-bright">{w.balance}</span>
-                    </div>
-                  )
-                })}
+            <div className="metric-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)', marginTop: 24 }}>
+              <div className="metric">
+                <p className="metric-value">{groups.length}</p>
+                <p className="metric-label">Groups</p>
               </div>
-            )}
-            <div className="mt-5 flex gap-4 text-sm">
-              <Link to="/groups" className="inline-flex items-center gap-2 font-bold text-vibrant hover:underline"><Users className="h-4 w-4" /> Groups</Link>
-              <Link to="/leaderboard" className="inline-flex items-center gap-2 font-bold text-bright hover:underline"><Trophy className="h-4 w-4" /> Leaderboard</Link>
+              <div className="metric metric--gain">
+                <p className="metric-value">{totalWon}</p>
+                <p className="metric-label">Won</p>
+              </div>
+              <div className="metric">
+                <p className="metric-value text-negative">{totalLost}</p>
+                <p className="metric-label">Lost</p>
+              </div>
             </div>
-          </ELCard>
-        </div>
+
+            <ELButton type="button" variant="danger" fullWidth style={{ marginTop: 24 }} onClick={handleSignOut}>
+              <LogOut size={16} aria-hidden="true" /> Sign out
+            </ELButton>
+          </div>
+
+          <div className="stack">
+            <div className="surface">
+              <div className="surface-head">
+                <h2 className="surface-title">Edit username</h2>
+                <span className="section-note">Visible in standings</span>
+              </div>
+              <form onSubmit={(event) => { event.preventDefault(); void save() }} className="form-grid">
+                <Field label="Username" hint="3 to 30 characters.">
+                  <input className="input" value={username} onChange={(e) => setUsername(e.target.value)} minLength={3} maxLength={30} required />
+                </Field>
+                <div>
+                  <ELButton type="submit" disabled={busy || username === profile?.username}>
+                    <Save size={16} aria-hidden="true" /> {busy ? 'Saving…' : 'Save changes'}
+                  </ELButton>
+                </div>
+              </form>
+            </div>
+
+            <div className="surface">
+              <div className="surface-head">
+                <h2 className="surface-title">Your wallets</h2>
+                <Coins size={18} aria-hidden="true" className="text-coin" />
+              </div>
+              {wallets.length === 0 ? (
+                <p className="section-note" style={{ padding: '24px 0' }}>No wallets yet. Join a group to get one.</p>
+              ) : (
+                <div className="list">
+                  {wallets.map((wallet) => {
+                    const group = groups.find((item) => item.id === wallet.group_id)
+                    return (
+                      <div key={wallet.id} className="list-row">
+                        <div>
+                          <p className="row-title">{group?.name || 'Group'}</p>
+                          <p className="row-sub mono">{group?.code || '—'}</p>
+                        </div>
+                        <span className="row-value">{wallet.balance.toLocaleString()}</span>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+              <div className="page-actions" style={{ marginTop: 20 }}>
+                <Link to="/leaderboard" className="btn btn--secondary btn--sm"><Trophy size={14} aria-hidden="true" /> Leaderboard</Link>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
-    </main>
+    </div>
   )
 }
-
-const inputClass = 'w-full rounded-xl border border-primary/25 bg-white/5 px-4 py-3 text-white outline-none focus:border-vibrant focus:ring-2 focus:ring-vibrant/20'
