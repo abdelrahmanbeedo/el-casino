@@ -1,19 +1,22 @@
 import { useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { Home, LogOut, Menu, PlusCircle, Trophy, Users, X } from 'lucide-react'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Home, LogOut, Menu, PlusCircle, Trophy, Users, Wallet, X } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 
 const links = [
   { to: '/', label: 'Home', icon: Home },
+  { to: '/bets', label: 'Explore bets', icon: PlusCircle },
   { to: '/groups', label: 'Groups', icon: Users },
-  { to: '/create-bet', label: 'Create bet', icon: PlusCircle },
   { to: '/leaderboard', label: 'Leaderboard', icon: Trophy },
+  { to: '/wallet', label: 'Wallet', icon: Wallet },
 ]
 
 export default function NavigationBar() {
   const { user, profile, signOut } = useAuth()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
+  const authPage = ['/login', '/register', '/forgot-password'].includes(pathname)
 
   const handleSignOut = async () => {
     await signOut()
@@ -23,7 +26,7 @@ export default function NavigationBar() {
   const displayName = profile?.username || user?.email?.split('@')[0] || 'Player'
 
   return (
-    <header className="site-header nav">
+    <header className={`site-header nav${authPage ? ' nav--auth' : ''}`}>
       <a className="skip-link" href="#main">Skip to content</a>
       <nav className="wrap site-nav" aria-label="Main navigation">
         <Link to="/" className="brand" onClick={() => setOpen(false)}>

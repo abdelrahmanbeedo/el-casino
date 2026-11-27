@@ -74,3 +74,16 @@ export type LeaderboardRow = {
   total_won: number
   total_lost: number
 }
+
+export type Transaction = {
+  id: string
+  group_id: string
+  user_id: string
+  type: 'initial' | 'wager' | 'win' | 'refund'
+  amount: number
+  balance_before: number
+  balance_after: number
+  bet_id: string | null
+  description: string | null
+  created_at: string
+}

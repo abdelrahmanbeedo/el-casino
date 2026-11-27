@@ -1,5 +1,5 @@
 import { supabase } from '../supabase'
-import type { Bet, Group, LeaderboardRow, Profile, Wallet, Wager } from './types'
+import type { Bet, Group, LeaderboardRow, Profile, Transaction, Wallet, Wager } from './types'
 
 const clean = <T,>(data: T | null, error: { message: string } | null): T => {
   if (error) throw new Error(error.message)
@@ -83,6 +83,7 @@ export async function createBet(input: {
   description: string
   outcomes: string[]
   odds: number[]
+  type: 'yes_no' | 'over_under' | 'multiple_choice'
   minWager: number
   maxWager: number
   closesAt: string
@@ -94,7 +95,7 @@ export async function createBet(input: {
       creator_id: input.creatorId,
       title: input.title,
       description: input.description || null,
-      type: input.outcomes.length > 2 ? 'multiple_choice' : 'yes_no',
+      type: input.type,
       outcomes: input.outcomes,
       odds: input.odds,
       min_wager: input.minWager,
@@ -111,6 +112,16 @@ export async function createBet(input: {
 export async function getWagers(betId: string): Promise<Wager[]> {
   const { data, error } = await supabase.from('wagers').select('*').eq('bet_id', betId)
   return clean<Wager[]>(data, error)
+}
+
+export async function getTransactions(userId: string): Promise<Transaction[]> {
+  const { data, error } = await supabase
+    .from('transactions')
+    .select('*')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(50)
+  return clean<Transaction[]>(data, error)
 }
 
 export async function placeWager(input: {

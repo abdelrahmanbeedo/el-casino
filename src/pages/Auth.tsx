@@ -57,7 +57,7 @@ export default function Auth({ mode }: { mode: Mode }) {
   return (
     <>
       <NavigationBar />
-      <main>
+      <main id="main">
         <section className="auth-hero hero" data-enter aria-labelledby="auth-statement">
           <div className="wrap hero-text">
             <div className="auth-grid">
@@ -65,10 +65,10 @@ export default function Auth({ mode }: { mode: Mode }) {
                 <div>
                   <p className="eyebrow" data-enter-step="2">Private prediction leagues</p>
                   <h1 id="auth-statement" className="auth-statement" data-enter-step="3">
-                    Social prediction league <em>for friends.</em>
+                    Bet. Predict. <em>Win.</em>
                   </h1>
                   <p className="auth-copy" data-enter-step="4">
-                    Create a group, set the odds, and put virtual coins on what you think happens next. The standings update when the bet closes.
+                    Your friends are making questionable predictions again. Create a group, set the odds, and put virtual coins where your mouth is.
                   </p>
                 </div>
 
@@ -111,10 +111,11 @@ export default function Auth({ mode }: { mode: Mode }) {
                   <p className="auth-title">{title}</p>
                   <p className="auth-subtitle">{subtitle}</p>
 
-                  {error && <div className="alert alert--error" style={{ marginTop: 20 }}>{error}</div>}
-                  {message && <div className="alert alert--info" style={{ marginTop: 20 }}>{message}</div>}
-
                   <form onSubmit={submit} className="form-grid" style={{ marginTop: 28 }}>
+                    <div role="status" aria-live="polite">
+                      {error && <div className="alert alert--error">{error}</div>}
+                      {message && <div className="alert alert--info">{message}</div>}
+                    </div>
                     {!isLogin && !isForgot && (
                       <Field label="Username">
                         <input className="input" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="coolkid42" required minLength={3} autoComplete="username" />

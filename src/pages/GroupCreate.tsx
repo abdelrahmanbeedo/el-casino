@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Users } from 'lucide-react'
-import { Alert } from '../components/ui/alert'
 import { ELButton } from '../components/ui/button'
 import { Field } from '../components/ui/field'
 import { useAuth } from '../hooks/useAuth'
@@ -32,32 +31,32 @@ export default function GroupCreate() {
 
   return (
     <div className="page">
-      <div className="wrap">
-        <div className="form-page form-page--narrow">
+      <section className="hero" data-enter>
+        <div className="wrap" data-enter-step="1">
           <Link to="/groups" className="btn btn--ghost btn--sm"><ArrowLeft size={15} aria-hidden="true" /> Back to groups</Link>
+          <p className="display-kicker" style={{ marginTop: 24 }}>New league</p>
+          <h1 className="display-title">
+            Start a <em>league.</em>
+          </h1>
+          <p className="display-lead">Everyone who joins starts with 1,000 coins in this group. Share the invite code to add your crew.</p>
+        </div>
+      </section>
 
-          <header style={{ marginTop: 24 }}>
-            <p className="eyebrow">New league</p>
-            <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <Users size={30} aria-hidden="true" className="text-coin" /> Create a group
-            </h1>
-            <p className="page-lead">Everyone who joins starts with 1,000 coins in this group. Share the invite code to add your crew.</p>
-          </header>
-
-          <div className="surface" style={{ marginTop: 32 }}>
-            {error && <div className="alert alert--error" style={{ marginBottom: 20 }}>{error}</div>}
-            <form onSubmit={submit} className="form-grid">
-              <Field label="Group name" hint="2 to 40 characters. Your group sees this name.">
-                <input className="input" value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={40} placeholder="The Syndicate" />
-              </Field>
-              <Field label="Description" hint="Optional, up to 160 characters.">
-                <textarea className="textarea" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} maxLength={160} placeholder="Friends since college" />
-              </Field>
-              <ELButton type="submit" size="large" fullWidth disabled={busy}>
-                {busy ? 'Creating…' : 'Create group'}
-              </ELButton>
-            </form>
-          </div>
+      <div className="wrap">
+        <div className="form-page form-page--narrow" style={{ marginTop: 32 }}>
+          {error && <div className="alert alert--error" style={{ marginBottom: 20 }}>{error}</div>}
+          <form onSubmit={submit} className="surface form-section">
+            <p className="form-section-title"><Users size={14} aria-hidden="true" /> Group details</p>
+            <Field label="Group name" hint="2 to 40 characters. Your group sees this name.">
+              <input className="input" value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={40} placeholder="The Syndicate" />
+            </Field>
+            <Field label="Description" hint="Optional, up to 160 characters.">
+              <textarea className="textarea" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} maxLength={160} placeholder="Friends since college" />
+            </Field>
+            <ELButton type="submit" size="large" fullWidth disabled={busy}>
+              {busy ? 'Creating…' : 'Create group'}
+            </ELButton>
+          </form>
         </div>
       </div>
     </div>

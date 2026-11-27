@@ -1,15 +1,18 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import BottomNav from './components/layout/bottom-nav'
 import NavigationBar from './components/layout/navigation-bar'
 import { AuthProvider, useAuth } from './hooks/useAuth'
 import Auth from './pages/Auth'
 import BetDetails from './pages/BetDetails'
 import CreateBet from './pages/CreateBet'
 import Dashboard from './pages/Dashboard'
+import Explore from './pages/Explore'
 import GroupCreate from './pages/GroupCreate'
 import GroupJoin from './pages/GroupJoin'
 import Groups from './pages/Groups'
 import Leaderboard from './pages/Leaderboard'
 import Profile from './pages/Profile'
+import Wallet from './pages/Wallet'
 
 function Loading() {
   return (
@@ -32,12 +35,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <>
       <NavigationBar />
       <main id="main">{children}</main>
-      <footer className="app-footer closing">
-        <div className="wrap">
-          <span>EL-CASINO · virtual coins only</span>
-          <span>Built for group chats</span>
-        </div>
-      </footer>
+      <BottomNav />
     </>
   )
 }
@@ -51,6 +49,8 @@ function AppRoutes() {
 
       <Route path="/" element={<Protected><Shell><Dashboard /></Shell></Protected>} />
       <Route path="/groups" element={<Protected><Shell><Groups /></Shell></Protected>} />
+      <Route path="/bets" element={<Protected><Shell><Explore /></Shell></Protected>} />
+      <Route path="/wallet" element={<Protected><Shell><Wallet /></Shell></Protected>} />
       <Route path="/create-group" element={<Protected><Shell><GroupCreate /></Shell></Protected>} />
       <Route path="/join-group" element={<Protected><Shell><GroupJoin /></Shell></Protected>} />
       <Route path="/create-bet" element={<Protected><Shell><CreateBet /></Shell></Protected>} />

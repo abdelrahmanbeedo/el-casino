@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Coins, Trophy, Users } from 'lucide-react'
-import { Alert } from '../components/ui/alert'
+import { Countdown } from '../components/ui/countdown'
 import { ELButton } from '../components/ui/button'
 import { Field } from '../components/ui/field'
 import { useAuth } from '../hooks/useAuth'
@@ -87,34 +87,35 @@ export default function BetDetails() {
         {success && <div className="alert alert--success" style={{ marginTop: 20 }}>{success}</div>}
 
         <section className="hero" style={{ paddingBottom: 0 }}>
-          <header className="page-head">
-            <div>
-              <p className="eyebrow">Bet · closes {new Date(bet.closes_at).toLocaleString()}</p>
-              <h1 className="page-title">{bet.title}</h1>
-              {bet.description && <p className="page-lead">{bet.description}</p>}
-            </div>
-            <span className={`chip ${bet.status === 'active' ? 'chip--live' : ''}`}>{bet.status}</span>
-          </header>
-
-          <div className="metric-grid" style={{ marginTop: 32 }}>
-            <div className="metric metric--coin">
-              <p className="metric-value">{totalWagered.toLocaleString()}</p>
-              <p className="metric-label">Coins wagered</p>
-            </div>
-            <div className="metric">
-              <p className="metric-value">{wagers.length}</p>
-              <p className="metric-label">Predictions</p>
-            </div>
-            <div className="metric">
-              <p className="metric-value">{bet.outcomes.length}</p>
-              <p className="metric-label">Outcomes</p>
-            </div>
-            <div className="metric metric--coin">
-              <p className="metric-value">{wallet?.balance ?? 0}</p>
-              <p className="metric-label">Your group balance</p>
+          <div className="bet-card-head" style={{ marginTop: 20 }}>
+            <p className="display-kicker">Bet details</p>
+            <div className="bet-card-meta">
+              <Countdown iso={bet.closes_at} />
+              <span className={`chip${bet.status === 'active' ? ' chip--live' : ''}`}>{bet.status}</span>
             </div>
           </div>
+          <h1 className="display-title" style={{ marginTop: 16 }}>{bet.title}</h1>
+          <p className="display-lead">{bet.description || 'No extra context. Just the call.'}</p>
         </section>
+
+        <div className="metric-grid" style={{ marginTop: 32 }}>
+          <div className="metric metric--coin">
+            <p className="metric-value">{totalWagered.toLocaleString()}</p>
+            <p className="metric-label">Coins wagered</p>
+          </div>
+          <div className="metric">
+            <p className="metric-value">{wagers.length}</p>
+            <p className="metric-label">Predictions</p>
+          </div>
+          <div className="metric">
+            <p className="metric-value">{bet.outcomes.length}</p>
+            <p className="metric-label">Outcomes</p>
+          </div>
+          <div className="metric metric--coin">
+            <p className="metric-value">{wallet?.balance ?? 0}</p>
+            <p className="metric-label">Your group balance</p>
+          </div>
+        </div>
 
         <section className="split" style={{ marginTop: 40 }}>
           <div className="stack">
@@ -145,7 +146,7 @@ export default function BetDetails() {
 
             <div className="surface">
               <div className="surface-head">
-                <h2 className="surface-title">Recent predictions</h2>
+                <h2 className="surface-title">Participants</h2>
                 <Users size={18} aria-hidden="true" className="text-coin" />
               </div>
               {wagers.length === 0 ? (
@@ -165,7 +166,7 @@ export default function BetDetails() {
 
           <aside className="surface" style={{ position: 'sticky', top: 92 }}>
             <div className="surface-head">
-              <h2 className="surface-title">Place a wager</h2>
+              <h2 className="surface-title">Your wager</h2>
               <Trophy size={18} aria-hidden="true" className="text-coin" />
             </div>
             <p className="row-sub" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -184,11 +185,11 @@ export default function BetDetails() {
                 />
               </Field>
               <div className="metric metric--coin" style={{ textAlign: 'center' }}>
-                <p className="metric-label">Potential payout</p>
+                <p className="metric-label">Potential win</p>
                 <p className="metric-value" style={{ marginTop: 6 }}>{payout.toLocaleString()}</p>
               </div>
               <ELButton type="submit" size="large" fullWidth disabled={busy || bet.status !== 'active' || !wallet || amount < bet.min_wager || amount > maxWager}>
-                {bet.status !== 'active' ? 'Betting closed' : busy ? 'Placing…' : 'Place wager'}
+                {bet.status !== 'active' ? 'Betting closed' : busy ? 'Placing…' : 'Place bet'}
               </ELButton>
             </form>
           </aside>
