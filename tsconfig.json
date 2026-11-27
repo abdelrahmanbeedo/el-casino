@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "es2023",
+    "module": "esnext",
+    "lib": ["ES2023", "DOM"],
+    "jsx": "react-jsx",
+    "strict": false,
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "bundler": "vite",
+    "allowJs": true,
+    "noEmit": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "esModuleInterop": true,
+    "importsNotUsedAsValues": "remove",
+    "downlevelIteration": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "clearModule": true
+  },
+  "include": ["src"]
+}
