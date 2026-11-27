@@ -1,25 +1,12 @@
-import React from 'react'
+import type { HTMLAttributes, ReactNode } from 'react'
 
-export interface ELCardProps {
-  className?: string
-  children: React.ReactNode
-  elevation?: 'sm' | 'md' | 'lg'
-}
+type Props = HTMLAttributes<HTMLDivElement> & { children: ReactNode }
 
-export const ELCard = ({
-  className,
-  children,
-  elevation = 'md'
-}: ELCardProps) => {
-  const elevationStyles = {
-    sm: 'shadow-[0_4px_20px_rgba(130,38,245,0.3)]',
-    md: 'shadow-[0_8px_30px_rgba(130,38,245,0.25)] lg:shadow-[0_12px_40px_rgba(130,38,245,0.2)]',
-    lg: 'shadow-[0_12px_40px_rgba(130,38,245,0.3)]'
-  }
-
+export function ELCard({ className = '', children, ...rest }: Props) {
   return (
     <div
-      className={`rounded-2xl bg-card border border-primary/10 ${elevationStyles[elevation]} ${className} transition-all hover:border-primary/20`}
+      {...rest}
+      className={`rounded-3xl border border-primary/20 bg-card/90 p-6 shadow-[0_18px_40px_rgba(0,0,0,0.35)] backdrop-blur ${className}`}
     >
       {children}
     </div>

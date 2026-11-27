@@ -1,24 +1,18 @@
 {
   "compilerOptions": {
-    "target": "es2023",
-    "module": "esnext",
-    "lib": ["ES2023", "DOM"],
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable", "WebWorker"],
     "jsx": "react-jsx",
     "strict": false,
     "skipLibCheck": true,
-    "moduleResolution": "bundler",
-    "bundler": "vite",
-    "allowJs": true,
-    "noEmit": false,
-    "noUnusedLocals": false,
-    "noUnusedParameters": false,
+    "noEmit": true,
     "esModuleInterop": true,
-    "importsNotUsedAsValues": "remove",
-    "downlevelIteration": true,
-    "forceConsistentCasingInFileNames": true,
+    "allowSyntheticDefaultImports": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "clearModule": true
+    "types": ["vite/client", "node"]
   },
   "include": ["src"]
 }

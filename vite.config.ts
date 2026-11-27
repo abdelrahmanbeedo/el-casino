@@ -1,21 +1,18 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwind from '@tailwindcss/vite'
+import path from 'node:path'
 
 export default defineConfig({
   plugins: [react(), tailwind()],
   base: '/',
-  build: {
-    outDir: 'dist',
-    assetsDir: 'assets',
-    rollupOptions: {
-      input: 'index.html',
-    },
-  },
   resolve: {
     alias: {
-      '@': '/src',
+      '@': path.resolve(import.meta.dirname, 'src'),
     },
-    extensions: ['.ts', '.tsx', '.js', '.json'],
+  },
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
   },
 })

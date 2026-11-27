@@ -1,154 +1,125 @@
-import React, { useEffect, useState } from 'react'
-import { ELButton } from '../components/ui/button'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Coins, LogOut, Save, Trophy, UserCircle, Users } from 'lucide-react'
 import { ELCard } from '../components/ui/card'
-import { Users, Folder, Trophy, LogOut, Shield, UserCircle, Package, AlertCircle, Clock, XCircle, CheckCircle, MapPin, Heart, Star } from 'lucide-react'
+import { useAuth } from '../hooks/useAuth'
+import { getGroups, getWallets, updateUsername } from '../lib/data'
+import type { Group, Wallet } from '../lib/types'
 
-interface Transaction {
-  id: string
-  type: 'initial' | 'wager' | 'win' | 'refund'
-  amount: number
-  description: string
-  createdAt: string
-}
-
-interface ProfileData {
-  username: string
-  joinDate: string
-  balance: number
-  totalBets: number
-  wins: number
-  losses: number
-  winRate: number
-  biggestWin: number
-  recentActivity: Transaction[]
-}
-
-export const Profile = () => {
-  const [profile, setProfile] = useState<ProfileData | null>(null)
+export default function Profile() {
+  const { user, profile, signOut, refreshProfile } = useAuth()
+  const [username, setUsername] = useState('')
+  const [groups, setGroups] = useState<Group[]>([])
+  const [wallets, setWallets] = useState<Wallet[]>([])
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
 
   useEffect(() => {
-    const mockProfile: ProfileData = {
-      username: 'Ahmed',
-      joinDate: 'Nov 2026',
-      balance: 1240,
-      totalBets: 23,
-      wins: 15,
-      losses: 8,
-      winRate: 65,
-      biggestWin: 540,
-      recentActivity: [
-        { id: '1', type: 'win', amount: 180, description: 'Won on "Will Egypt win?"', createdAt: '2h ago' },
-        { id: '2', type: 'wager', amount: 100, description: 'Wager on "Over 2.5 goals?"', createdAt: '5h ago' },
-        { id: '3', type: 'win', amount: 360, description: 'Won on "Who scores first?"', createdAt: '1d ago' },
-        { id: '4', type: 'refund', amount: 100, description: 'Bet cancelled - refunded', createdAt: '3d ago' },
-        { id: '5', type: 'wager', amount: 50, description: 'Wager on "Will Mohamed arrive late?"', createdAt: '1d ago' }
-      ]
+    setUsername(profile?.username || user?.email?.split('@')[0] || '')
+  }, [profile, user])
+
+  useEffect(() => {
+    if (!user) return
+    Promise.all([getGroups(user.id), getWallets(user.id)])
+      .then(([g, w]) => { setGroups(g); setWallets(w) })
+      .catch((e) => setError((e as Error).message))
+  }, [user])
+
+  const save = async () => {
+    if (!user || !username.trim()) return
+    setBusy(true)
+    setError('')
+    setMessage('')
+    try {
+      await updateUsername(user.id, username.trim())
+      await refreshProfile()
+      setMessage('Username updated.')
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(false)
     }
-    setProfile(mockProfile)
-  }, [])
+  }
 
-  if (!profile) return <div>Loading profile...</div>
-
-  const formatWinRate = () => `${profile.winRate}%`
-  const formatBiggestWin = () => `${profile.biggestWin} coins`
+  const totalWon = wallets.reduce((s, w) => s + w.total_won, 0)
+  const totalLost = wallets.reduce((s, w) => s + w.total_lost, 0)
 
   return (
-    <div className="min-h-screen bg-background py-12 px-6">
-      <div className="max-w-7xl mx-auto">
-        {/* Profile Header */}
-        <ELCard className="p-6 mb-8">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-6 mb-6">
-            <div className="flex items-center gap-3">
-              <img
-                src='https://ui-avatars.com/api?name=Ahmed&background=8538F5&color=FFFFFF'
-                alt={profile.username}
-                className="w-32 h-32 rounded-3xl object-cover border-4 border-primary"
-              />
-              <div>
-                <h1 className="text-3xl font-bold text-primary">{profile.username}</h1>
-                <p className="text-muted text-sm">Member since {profile.joinDate}</p>
+    <main className="mx-auto max-w-4xl px-5 py-12">
+      <p className="mb-2 text-sm font-bold uppercase tracking-widest text-vibrant">Your corner</p>
+      <h1 className="text-4xl font-black text-white">Profile</h1>
+
+      {error && <div className="mt-6 rounded-xl border border-red-400/30 bg-red-500/10 px-5 py-4 text-sm text-red-300">{error}</div>}
+      {message && <div className="mt-6 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-5 py-4 text-sm text-emerald-300">{message}</div>}
+
+      <div className="mt-8 grid gap-6 md:grid-cols-3">
+        <ELCard className="md:col-span-1">
+          <div className="grid h-20 w-20 place-items-center rounded-3xl bg-gradient-to-br from-primary to-vibrant text-3xl font-black text-white">
+            {(profile?.username || user?.email || 'P')[0].toUpperCase()}
+          </div>
+          <h2 className="mt-5 break-all text-2xl font-black text-white">{profile?.username || 'Player'}</h2>
+          <p className="mt-1 break-all text-sm text-muted">{user?.email}</p>
+          <div className="mt-6 grid grid-cols-3 gap-2 text-center">
+            <div className="rounded-xl bg-primary/15 p-3">
+              <p className="text-lg font-black text-white">{groups.length}</p>
+              <p className="text-[10px] uppercase tracking-wide text-muted">Groups</p>
+            </div>
+            <div className="rounded-xl bg-emerald-500/15 p-3">
+              <p className="text-lg font-black text-emerald-400">{totalWon}</p>
+              <p className="text-[10px] uppercase tracking-wide text-muted">Won</p>
+            </div>
+            <div className="rounded-xl bg-red-500/15 p-3">
+              <p className="text-lg font-black text-red-400">{totalLost}</p>
+              <p className="text-[10px] uppercase tracking-wide text-muted">Lost</p>
+            </div>
+          </div>
+          <button onClick={signOut} className="mt-7 flex w-full items-center justify-center gap-2 rounded-full border border-red-400/30 py-3 text-sm font-bold text-red-300 hover:bg-red-500/10">
+            <LogOut className="h-4 w-4" /> Sign out
+          </button>
+        </ELCard>
+
+        <div className="space-y-6 md:col-span-2">
+          <ELCard>
+            <h3 className="mb-5 flex items-center gap-2 text-xl font-black text-white"><UserCircle className="h-5 w-5 text-vibrant" /> Edit profile</h3>
+            <label className="block">
+              <span className="mb-2 block text-sm font-bold text-muted">Username</span>
+              <input value={username} onChange={(e) => setUsername(e.target.value)} minLength={3} maxLength={30} className={inputClass} />
+            </label>
+            <button onClick={save} disabled={busy || username === profile?.username} className="mt-5 inline-flex items-center gap-2 rounded-full bg-vibrant px-6 py-3 text-sm font-black text-white shadow-[0_4px_0_#c24e12] disabled:opacity-40">
+              <Save className="h-4 w-4" /> {busy ? 'Saving...' : 'Save changes'}
+            </button>
+          </ELCard>
+
+          <ELCard>
+            <h3 className="mb-5 flex items-center gap-2 text-xl font-black text-white"><Coins className="h-5 w-5 text-bright" /> Your wallets</h3>
+            {wallets.length === 0 ? (
+              <p className="py-6 text-center text-sm text-muted">No wallets yet.</p>
+            ) : (
+              <div className="space-y-2">
+                {wallets.map((w) => {
+                  const group = groups.find((g) => g.id === w.group_id)
+                  return (
+                    <div key={w.id} className="flex items-center justify-between rounded-xl bg-white/5 px-4 py-3">
+                      <div>
+                        <p className="font-bold text-white">{group?.name || 'Group'}</p>
+                        <p className="font-mono text-xs text-muted">{group?.code || '—'}</p>
+                      </div>
+                      <span className="text-xl font-black text-bright">{w.balance}</span>
+                    </div>
+                  )
+                })}
               </div>
+            )}
+            <div className="mt-5 flex gap-4 text-sm">
+              <Link to="/groups" className="inline-flex items-center gap-2 font-bold text-vibrant hover:underline"><Users className="h-4 w-4" /> Groups</Link>
+              <Link to="/leaderboard" className="inline-flex items-center gap-2 font-bold text-bright hover:underline"><Trophy className="h-4 w-4" /> Leaderboard</Link>
             </div>
-
-            {/* Balance Display */}
-            <div className="flex items-center gap-2">
-              <Star className="w-5 h-5 text-vibrant" />
-              <span className="text-2xl font-bold text-primary">{profile.balance}</span>
-              <span className="text-sm text-muted">coins</span>
-            </div>
-          </div>
-
-          {/* Stats Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-            <div className="p-4 rounded-lg bg-primary/5 border-primary/10">
-              <p className="text-muted text-xs">Total Bets</p>
-              <p className="text-2xl font-bold text-primary">{profile.totalBets}</p>
-            </div>
-            <div className="p-4 rounded-lg bg-primary/5 border-primary/10">
-              <p className="text-muted text-xs">Wins</p>
-              <p className="text-2xl font-bold text-vibrant">{profile.wins}</p>
-            </div>
-            <div className="p-4 rounded-lg bg-primary/5 border-primary/10">
-              <p className="text-muted text-xs">Losses</p>
-              <p className="text-2xl font-bold text-red-400">{profile.losses}</p>
-            </div>
-            <div className="p-4 rounded-lg bg-primary/5 border-primary/10">
-              <p className="text-muted text-xs">Win Rate</p>
-              <p className="text-2xl font-bold text-vibrant">{formatWinRate()}</p>
-            </div>
-          </div>
-        </ELCard>
-
-        {/* Biggest Win */}
-        <ELCard className="p-6 mb-8">
-          <h3 className="text-xl font-bold text-primary mb-3">Biggest Win</h3>
-          <p className="text-3xl font-bold text-vibrant">{formatBiggestWin()}</p>
-          <p className="text-muted mb-4">Your largest single payout</p>
-          <ELButton variant="ghost" size="small" onClick={() => console.log('View history')}>
-            View All
-          </ELButton>
-        </ELCard>
-
-        {/* Transaction History */}
-        <ELCard>
-          <h3 className="text-xl font-bold text-primary mb-4">Transaction History</h3>
-          <p className="text-muted text-sm mb-4">All currency movements</p>
-          
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-max">
-              <thead>
-                <tr className="border-b border-primary/10">
-                  <th className="text-left text-sm font-medium text-muted p-4">Type</th>
-                  <th className="text-left text-sm font-medium text-muted p-4">Amount</th>
-                  <th className="text-left text-sm font-medium text-muted p-4">Description</th>
-                  <th className="text-left text-sm font-medium text-muted p-4">Date</th>
-                </tr>
-              </thead>
-              <tbody>
-                {profile.recentActivity.map((tx) => (
-                  <tr key={tx.id} className="hover:bg-primary/5 transition-colors">
-                    <td className="p-4 {
-                      tx.type === 'initial' ? 'text-primary' :
-                      tx.type === 'win' ? 'text-vibrant' :
-                      tx.type === 'wager' ? 'text-primary' : 'text-muted'
-                    } font-medium">
-                      {tx.type === 'initial' ? 'Initial' : tx.type === 'win' ? 'Win' : tx.type === 'wager' ? 'Wager' : 'Refund'}
-                    </td>
-                    <td className="p-4 text-right font-bold {
-                      tx.type === 'win' ? 'text-vibrant' :
-                      tx.type === 'wager' ? 'text-primary' : 'text-muted'
-                    }">
-                      {tx.type === 'initial' ? '+' : tx.amount} coins
-                    </td>
-                    <td className="p-4">{tx.description}</td>
-                    <td className="p-4 text-right text-sm text-muted">{tx.createdAt}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </ELCard>
+          </ELCard>
+        </div>
       </div>
-    </div>
+    </main>
   )
 }
+
+const inputClass = 'w-full rounded-xl border border-primary/25 bg-white/5 px-4 py-3 text-white outline-none focus:border-vibrant focus:ring-2 focus:ring-vibrant/20'

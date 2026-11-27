@@ -3,24 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>el-casino</title>
-    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/icons/192x192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#8538F5" />
+    <meta name="description" content="EL-CASINO — make predictions with friends, win coins, and earn bragging rights. Virtual coins only." />
+    <title>EL-CASINO — What's the move today?</title>
+    <link rel="manifest" href="/manifest.json" />
   </head>
   <body>
     <div id="app"></div>
-    <script type="module" src="src/main.ts"></script>
-    <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/service-worker.js').then((registration) => {
-            console.log('SW registered: ', registration);
-          }).catch((registrationError) => {
-            console.log('SW registration failed: ', registrationError);
-          });
-        });
-      }
-    </script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

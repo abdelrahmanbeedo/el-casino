@@ -1,221 +1,150 @@
-import React, { useState } from 'react'
-import { ELButton } from '../components/ui/button'
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Plus, Sparkles, Trash2 } from 'lucide-react'
 import { ELCard } from '../components/ui/card'
-import { Users, Folder, CheckCircle, XCircle, Clock, Shield, Heart, Star, LucideIcon } from 'lucide-react'
+import { useAuth } from '../hooks/useAuth'
+import { createBet, getGroups } from '../lib/data'
+import type { Group } from '../lib/types'
 
-type BetType = 'YES_NO' | 'OVER_UNDER' | 'MULTIPLE_CHOICE'
-
-interface Outcome {
-  label: string
-  odd: number
-}
-
-export const CreateBet = () => {
-  const [betType, setBetType] = useState<'YES_NO' | 'OVER_UNDER' | 'MULTIPLE_CHOICE'>('YES_NO')
+export default function CreateBet() {
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const [groups, setGroups] = useState<Group[]>([])
+  const [groupId, setGroupId] = useState('')
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  const [outcomes, setOutcomes] = useState<Outcome[]>([
-    { label: 'YES', odd: 1.8 },
-    { label: 'NO', odd: 2.2 }
-  ])
-  const [minWager, setMinWager] = useState('1')
-  const [maxWager, setMaxWager] = useState('1000')
-  const [closingDate, setClosingDate] = useState(new Date())
-  const [resolutionDate, setResolutionDate] = useState(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)) // 7 days later
+  const [outcomes, setOutcomes] = useState(['YES', 'NO'])
+  const [odds, setOdds] = useState([2, 2])
+  const [minWager, setMinWager] = useState(10)
+  const [maxWager, setMaxWager] = useState(500)
+  const [closesAt, setClosesAt] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
 
-  const addOutcome = () => {
-    setOutcomes([...outcomes, { label: '', odd: 1.5 }])
-  }
+  useEffect(() => {
+    if (!user) return
+    getGroups(user.id).then((g) => { setGroups(g); if (g.length) setGroupId(g[0].id) }).catch((e) => setError((e as Error).message))
+  }, [user])
 
-  const removeOutcome = (index: number) => {
-    if (outcomes.length > 2) {
-      setOutcomes(outcomes.filter((_, i) => i !== index))
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!user) return
+    setBusy(true)
+    setError('')
+    try {
+      const bet = await createBet({
+        groupId,
+        creatorId: user.id,
+        title: title.trim(),
+        description: description.trim(),
+        outcomes: outcomes.map((o) => o.trim()).filter(Boolean),
+        odds: odds.map(Number),
+        minWager: Number(minWager),
+        maxWager: Number(maxWager),
+        closesAt: new Date(closesAt).toISOString(),
+      })
+      navigate(`/bet/${bet.id}`)
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setBusy(false)
     }
   }
 
-  const handleCreate = () => {
-    if (!title || outcomes.length < 2) return
-    console.log('Creating bet:', { title, type: betType, outcomes, minWager, maxWager, closingDate: closingDate.toISOString(), resolutionDate: resolutionDate.toISOString() })
-  }
-
   return (
-    <div className="min-h-screen bg-background py-12 px-6">
-      <div className="max-w-7xl mx-auto">
-        <ELCard className="p-6 mb-8">
-          <h2 className="text-3xl font-bold text-primary mb-4">Create a Bet</h2>
-          <p className="text-muted">Challenge your friends</p>
-        </ELCard>
+    <main className="mx-auto max-w-3xl px-5 py-12">
+      <p className="mb-2 text-sm font-bold uppercase tracking-widest text-vibrant">Start some chaos</p>
+      <h1 className="text-4xl font-black text-white">Create a bet</h1>
+      <p className="mt-2 text-muted">Set the question, the outcomes and the odds. Your group decides who's right.</p>
 
-        <ELCard className="p-6">
-          <h3 className="text-xl font-bold text-primary mb-6">Bet Details</h3>
-          
-          {/* Bet Type Selector */}
-          <div className="grid grid-cols-3 gap-3 mb-6">
-            <button
-              onClick={() => setBetType('YES_NO')}
-              className={`
-                px-4 py-2 rounded border-2 border-primary/20 text-sm font-medium transition-all
-                ${betType === 'YES_NO' ? 'bg-primary text-primary' : ''}
-              `}
-            >
-              YES / NO
-            </button>
-            <button
-              onClick={() => setBetType('OVER_UNDER')}
-              className={`
-                px-4 py-2 rounded border-2 border-primary/20 text-sm font-medium transition-all
-                ${betType === 'OVER_UNDER' ? 'bg-primary text-primary' : ''}
-              `}
-            >
-              OVER / UNDER
-            </button>
-            <button
-              onClick={() => setBetType('MULTIPLE_CHOICE')}
-              className={`
-                px-4 py-2 rounded border-2 border-primary/20 text-sm font-medium transition-all
-                ${betType === 'MULTIPLE_CHOICE' ? 'bg-primary text-primary' : ''}
-              `}
-            >
-              Multiple Choice
-            </button>
-          </div>
+      {error && <div className="mt-6 rounded-xl border border-red-400/30 bg-red-500/10 px-5 py-4 text-sm text-red-300">{error}</div>}
 
-          {/* Title */}
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-primary mb-2">Bet Title</label>
-            <input
-              type="text"
-              value={title}
-              on={(e: any) => setTitle(e.target.value)}
-              placeholder="e.g. Will Egypt win tonight?"
-              className="w-full bg-primary/10 border border-primary/20 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-primary transition-colors"
-              required
-            />
-          </div>
+      <ELCard className="mt-8">
+        <form onSubmit={submit} className="space-y-6">
+          <label className="block">
+            <span className="mb-2 block text-sm font-bold text-muted">Group</span>
+            <select value={groupId} onChange={(e) => setGroupId(e.target.value)} required className={inputClass}>
+              <option value="" disabled>Select a group</option>
+              {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+            </select>
+            {groups.length === 0 && <span className="mt-2 block text-xs text-bright">Create or join a group first.</span>}
+          </label>
 
-          {/* Description */}
-          <div className="mb-6">
-            <label className="block text-sm font-medium text-primary mb-2">Description</label>
-            <textarea
-              rows={3}
-              value={description}
-              on={(e: any) => setDescription(e.target.value)}
-              placeholder="Add more context about the bet"
-              className="w-full bg-primary/10 border border-primary/20 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-primary resize-none transition-colors"
-            ></textarea>
-          </div>
+          <label className="block">
+            <span className="mb-2 block text-sm font-bold text-muted">The question</span>
+            <input value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={120} placeholder="Will Egypt win tonight?" className={inputClass} />
+          </label>
 
-          {/* Outcomes */}
-          <div className="mb-6">
-            <label className="block text-sm font-medium text-primary mb-2">Outcomes</label>
-            <p className="text-muted text-xs mb-2">Add outcomes with odds for each option</p>
+          <label className="block">
+            <span className="mb-2 block text-sm font-bold text-muted">Description <span className="font-normal">(optional)</span></span>
+            <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} maxLength={240} placeholder="Extra context for your group..." className={inputClass} />
+          </label>
+
+          <div>
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-sm font-bold text-muted">Outcomes & odds</span>
+              {outcomes.length < 5 && (
+                <button type="button" onClick={() => { setOutcomes([...outcomes, `OPTION ${outcomes.length + 1}`]); setOdds([...odds, 2]) }} className="inline-flex items-center gap-1 text-sm font-bold text-vibrant hover:underline">
+                  <Plus className="h-4 w-4" /> Add outcome
+                </button>
+              )}
+            </div>
             <div className="space-y-3">
-              {outcomes.map((outcome, index) => (
-                <div key={index} className="flex items-center gap-3 rounded-lg bg-primary/10 p-3">
+              {outcomes.map((outcome, i) => (
+                <div key={i} className="flex items-center gap-3">
                   <input
-                    type="text"
-                    value={outcome.label}
-                    on={(e: any) => {
-                      const newOutcomes = [...outcomes]
-                      newOutcomes[index].label = e.target.value
-                      setOutcomes(newOutcomes)
-                    }}
-                    placeholder="Outcome label"
-                    className="flex-1 bg-white/20 rounded px-3 py-2 text-sm focus:outline-none focus:border-primary"
+                    value={outcome}
+                    onChange={(e) => setOutcomes(outcomes.map((o, idx) => idx === i ? e.target.value : o))}
+                    required
+                    maxLength={30}
+                    className={inputClass}
                   />
-                  <input
-                    type="number"
-                    value={outcome.odd}
-                    step="0.1"
-                    on={(e: any) => {
-                      const newOutcomes = [...outcomes]
-                      newOutcomes[index].odd = parseFloat(e.target.value)
-                      setOutcomes(newOutcomes)
-                    }}
-                    min="1"
-                    min="1"
-                    className="w-24 bg-white/20 rounded px-3 py-2 text-sm focus:outline-none focus:border-primary"
-                  />
-                  <button
-                    onClick={() => removeOutcome(index)}
-                    className="text-red-400 hover:text-red-300 text-sm"
-                  >
-                    <XCircle className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center rounded-xl border border-primary/25 bg-white/5 px-3">
+                    <input
+                      type="number"
+                      min={1}
+                      max={100}
+                      step={0.1}
+                      value={odds[i]}
+                      onChange={(e) => setOdds(odds.map((o, idx) => idx === i ? Number(e.target.value) : o))}
+                      required
+                      className="w-16 bg-transparent py-3 text-right font-black text-bright outline-none"
+                    />
+                    <span className="text-sm font-bold text-muted">x</span>
+                  </div>
+                  {outcomes.length > 2 && (
+                    <button type="button" onClick={() => { setOutcomes(outcomes.filter((_, idx) => idx !== i)); setOdds(odds.filter((_, idx) => idx !== i)) }} className="rounded-xl p-3 text-muted hover:bg-red-500/10 hover:text-red-400">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
-            <ELButton
-              variant="secondary"
-              size="small"
-              onClick={addOutcome}
-              className="mt-3"
-            >
-              Add Outcome
-            </ELButton>
           </div>
 
-          {/* Wager Limits */}
-          <div className="grid grid-cols-2 gap-4 mb-6">
-            <div>
-              <label className="block text-sm font-medium text-primary mb-2">Minimum Wager</label>
-              <input
-                type="number"
-                value={minWager}
-                step="1"
-                on={(e: any) => setMinWager(e.target.value)}
-                min="1"
-                className="w-full bg-primary/10 border border-primary/20 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-primary"
-              />
-              <p className="text-muted text-xs">Minimum coins per player</p>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-primary mb-2">Maximum Wager</label>
-              <input
-                type="number"
-                value={maxWager}
-                step="1"
-                on={(e: any) => setMaxWager(e.target.value)}
-                min="1"
-                className="w-full bg-primary/10 border border-primary/20 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-primary"
-              />
-              <p className="text-muted text-xs">Maximum coins per player</p>
-            </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <label className="block">
+              <span className="mb-2 block text-sm font-bold text-muted">Min wager</span>
+              <input type="number" min={1} value={minWager} onChange={(e) => setMinWager(Number(e.target.value))} required className={inputClass} />
+            </label>
+            <label className="block">
+              <span className="mb-2 block text-sm font-bold text-muted">Max wager</span>
+              <input type="number" min={1} value={maxWager} onChange={(e) => setMaxWager(Number(e.target.value))} required className={inputClass} />
+            </label>
           </div>
 
-          {/* Dates */}
-          <div className="grid grid-cols-2 gap-4 mb-6">
-            <div>
-              <label className="block text-sm font-medium text-primary mb-2">Closing Date</label>
-              <input
-                type="datetime-local"
-                value={closingDate.toISOString().slice(0, 16)}
-                on={(e: any) => setClosingDate(new Date(e.target.value))}
-                className="w-full bg-primary/10 border border-primary/20 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-primary"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-primary mb-2">Resolution Deadline</label>
-              <input
-                type="datetime-local"
-                value={resolutionDate.toISOString().slice(0, 16)}
-                on={(e: any) => setResolutionDate(new Date(e.target.value))}
-                className="w-full bg-primary/10 border border-primary/20 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-primary"
-              />
-            </div>
-          </div>
+          <label className="block">
+            <span className="mb-2 block text-sm font-bold text-muted">Betting closes</span>
+            <input type="datetime-local" value={closesAt} onChange={(e) => setClosesAt(e.target.value)} required className={`${inputClass} [color-scheme:dark]`} />
+          </label>
 
-          <ELButton
-            variant="primary"
-            size="large"
-            fullWidth
-            onClick={handleCreate}
-            className="mt-6"
-          >
-            Create Bet
-          </ELButton>
-        </ELCard>
-      </div>
-    </div>
+          <button type="submit" disabled={busy || !groupId || groups.length === 0} className="flex w-full items-center justify-center gap-2 rounded-full bg-vibrant px-6 py-4 text-lg font-black text-white shadow-[0_6px_0_#c24e12] transition hover:-translate-y-0.5 disabled:opacity-40">
+            <Sparkles className="h-5 w-5" /> {busy ? 'Creating...' : 'Create bet'}
+          </button>
+        </form>
+      </ELCard>
+    </main>
   )
 }
+
+const inputClass = 'w-full rounded-xl border border-primary/25 bg-white/5 px-4 py-3 text-white placeholder:text-muted/50 outline-none focus:border-vibrant focus:ring-2 focus:ring-vibrant/20'
