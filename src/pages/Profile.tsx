@@ -7,7 +7,13 @@ import { useAuth } from '../hooks/useAuth'
 import { getBets, getGroups, getTransactions, getWallets, getWagers, updateUsername } from '../lib/data'
 import type { Group, Transaction, Wallet, Wager } from '../lib/types'
 
-const activityLabel = (transaction: Transaction) => transaction.description || (transaction.amount > 0 ? 'Coins in' : 'Coins out')
+const activityLabel = (transaction: Transaction) => {
+  if (transaction.description) return transaction.description
+  if (transaction.type === 'win') return 'Won a bet'
+  if (transaction.type === 'loss') return 'Lost a bet'
+  if (transaction.type === 'refund') return 'Bet refund'
+  return transaction.amount > 0 ? 'Coins in' : 'Coins out'
+}
 
 export default function Profile() {
   const { user, profile, signOut, refreshProfile } = useAuth()

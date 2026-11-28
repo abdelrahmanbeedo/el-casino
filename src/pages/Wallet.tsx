@@ -10,6 +10,7 @@ const transactionLabel = (transaction: Transaction) => {
   if (transaction.description) return transaction.description
   if (transaction.type === 'initial') return 'Starting coins'
   if (transaction.type === 'win') return 'Won a bet'
+  if (transaction.type === 'loss') return 'Lost a bet'
   if (transaction.type === 'refund') return 'Bet refund'
   return 'Placed a bet'
 }

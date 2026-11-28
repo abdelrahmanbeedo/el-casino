@@ -50,6 +50,8 @@ export type Bet = {
   resolution_deadline: string
   created_at: string
   resolved_at: string | null
+  winning_outcome: string | null
+  resolved_by: string | null
 }
 
 export type WagerStatus = 'pending' | 'won' | 'lost' | 'refunded'
@@ -79,7 +81,7 @@ export type Transaction = {
   id: string
   group_id: string
   user_id: string
-  type: 'initial' | 'wager' | 'win' | 'refund'
+  type: 'initial' | 'wager' | 'win' | 'loss' | 'refund'
   amount: number
   balance_before: number
   balance_after: number

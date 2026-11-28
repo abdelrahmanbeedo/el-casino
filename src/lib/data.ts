@@ -125,44 +125,58 @@ export async function getTransactions(userId: string): Promise<Transaction[]> {
 }
 
 export async function placeWager(input: {
-  bet: Bet
-  userId: string
-  wallet: Wallet
+  betId: string
   outcome: string
   amount: number
-}): Promise<void> {
-  const payout = Math.round(input.amount * (input.bet.odds[input.bet.outcomes.indexOf(input.outcome)] || 1))
-  const balanceBefore = input.wallet.balance
-  const balanceAfter = balanceBefore - input.amount
-  if (balanceAfter < 0) throw new Error('Not enough coins in this group.')
-
-  const { error: walletError } = await supabase
-    .from('group_wallets')
-    .update({ balance: balanceAfter })
-    .eq('id', input.wallet.id)
-  if (walletError) throw new Error(walletError.message)
-
-  const { error: wagerError } = await supabase.from('wagers').insert({
-    bet_id: input.bet.id,
-    group_id: input.bet.group_id,
-    user_id: input.userId,
-    outcome: input.outcome,
-    amount: input.amount,
-    potential_payout: payout,
-    status: 'pending',
+}): Promise<{ wagerId: string; balance: number; potentialPayout: number }> {
+  const { data, error } = await supabase.rpc('place_wager', {
+    p_bet_id: input.betId,
+    p_outcome: input.outcome,
+    p_amount: input.amount,
   })
-  if (wagerError) throw new Error(wagerError.message)
+  if (error) throw new Error(error.message)
+  const result = data as { wager_id: string; balance: number; potential_payout: number } | null
+  return {
+    wagerId: String(result?.wager_id ?? ''),
+    balance: Number(result?.balance ?? 0),
+    potentialPayout: Number(result?.potential_payout ?? 0),
+  }
+}
 
-  await supabase.from('transactions').insert({
-    group_id: input.bet.group_id,
-    user_id: input.userId,
-    type: 'wager',
-    amount: -input.amount,
-    balance_before: balanceBefore,
-    balance_after: balanceAfter,
-    bet_id: input.bet.id,
-    description: `Wager on ${input.bet.title}`,
+export async function resolveBet(input: {
+  betId: string
+  outcome?: string | null
+  cancel?: boolean
+}): Promise<{
+  status: string
+  winningOutcome: string | null
+  winners: number
+  losers: number
+  refunded: number
+  payout: number
+}> {
+  const { data, error } = await supabase.rpc('resolve_bet', {
+    p_bet_id: input.betId,
+    p_outcome: input.outcome ?? null,
+    p_cancel: input.cancel ?? false,
   })
+  if (error) throw new Error(error.message)
+  const result = data as {
+    status: string
+    winning_outcome: string | null
+    winners: number
+    losers: number
+    refunded: number
+    payout: number
+  } | null
+  return {
+    status: String(result?.status ?? 'resolved'),
+    winningOutcome: result?.winning_outcome ?? null,
+    winners: Number(result?.winners ?? 0),
+    losers: Number(result?.losers ?? 0),
+    refunded: Number(result?.refunded ?? 0),
+    payout: Number(result?.payout ?? 0),
+  }
 }
 
 export async function getLeaderboard(groupId: string): Promise<LeaderboardRow[]> {

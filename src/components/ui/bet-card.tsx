@@ -22,7 +22,7 @@ export function BetCard({ bet, groupName, feature = false }: Props) {
 
       <div className="outcome-list">
         {bet.outcomes.map((outcome, index) => (
-          <span key={outcome} className="outcome-chip">
+          <span key={outcome} className={`outcome-chip${bet.winning_outcome === outcome ? ' outcome-chip--winner' : ''}`}>
             {outcome} <b>{bet.odds[index]}x</b>
           </span>
         ))}
@@ -30,7 +30,13 @@ export function BetCard({ bet, groupName, feature = false }: Props) {
 
       <div className="bet-card-foot">
         <span>Min {bet.min_wager} coins</span>
-        <span>{active ? 'Betting open' : bet.status}</span>
+        <span>
+          {active
+            ? 'Betting open'
+            : bet.status === 'resolved'
+              ? `Winner: ${bet.winning_outcome}`
+              : 'Refunded'}
+        </span>
       </div>
     </Link>
   )
