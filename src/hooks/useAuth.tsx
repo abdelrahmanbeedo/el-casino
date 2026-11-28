@@ -11,6 +11,7 @@ type AuthContextValue = {
   signIn: (email: string, password: string) => Promise<{ error: string | null }>
   signUp: (email: string, password: string, username: string) => Promise<{ error: string | null; message?: string }>
   signOut: () => Promise<void>
+  resendConfirmation: (email: string) => Promise<{ error: string | null }>
   resetPassword: (email: string) => Promise<{ error: string | null }>
   refreshProfile: () => Promise<void>
 }
@@ -70,6 +71,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setProfile(null)
   }, [])
 
+  const resendConfirmation = useCallback(async (email: string) => {
+    const { error } = await auth.resendConfirmation(email)
+    return { error: error?.message || null }
+  }, [])
+
   const resetPassword = useCallback(async (email: string) => {
     const { error } = await auth.resetPassword(email)
     return { error: error?.message || null }
@@ -80,8 +86,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [loadProfile, session])
 
   const value = useMemo(
-    () => ({ user: session?.user ?? null, session, profile, loading, signIn, signUp, signOut, resetPassword, refreshProfile }),
-    [session, profile, loading, signIn, signUp, signOut, resetPassword, refreshProfile]
+    () => ({ user: session?.user ?? null, session, profile, loading, signIn, signUp, signOut, resendConfirmation, resetPassword, refreshProfile }),
+    [session, profile, loading, signIn, signUp, signOut, resendConfirmation, resetPassword, refreshProfile]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

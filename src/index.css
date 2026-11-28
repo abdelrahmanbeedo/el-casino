@@ -1157,6 +1157,27 @@ textarea {
   text-decoration: underline;
 }
 
+.auth-links .link-button {
+  flex: 1 0 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--coin);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.auth-links .link-button:hover {
+  text-decoration: underline;
+}
+
+.auth-links .link-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .auth-footnote {
   margin-top: 24px;
   color: var(--muted);
@@ -1922,7 +1943,8 @@ body {
   .brand,
   .header-actions .btn,
   .header-actions .icon-button,
-  .auth-links a {
+  .auth-links a,
+  .auth-links .link-button {
     min-height: 44px;
   }
 

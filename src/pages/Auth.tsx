@@ -10,7 +10,7 @@ import { useAuth } from '../hooks/useAuth'
 type Mode = 'login' | 'register' | 'forgot'
 
 export default function Auth({ mode }: { mode: Mode }) {
-  const { signIn, signUp, resetPassword } = useAuth()
+  const { signIn, signUp, resendConfirmation, resetPassword } = useAuth()
   const navigate = useNavigate()
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
@@ -42,6 +42,23 @@ export default function Auth({ mode }: { mode: Mode }) {
         else if (result.message) setMessage(result.message)
         else navigate('/')
       }
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const resend = async () => {
+    if (!email) {
+      setError('Enter your email first.')
+      return
+    }
+    setError('')
+    setMessage('')
+    setBusy(true)
+    try {
+      const { error: resendError } = await resendConfirmation(email)
+      if (resendError) setError(resendError)
+      else setMessage('Confirmation email sent. Check your inbox.')
     } finally {
       setBusy(false)
     }
@@ -140,6 +157,9 @@ export default function Auth({ mode }: { mode: Mode }) {
                       <>
                         <Link to="/forgot-password">Forgot password?</Link>
                         <Link to="/register">Create an account</Link>
+                        <button type="button" className="link-button" onClick={resend} disabled={busy}>
+                          Resend confirmation email
+                        </button>
                       </>
                     ) : (
                       <Link to="/login">{isForgot ? 'Back to sign in' : 'Already have an account? Sign in'}</Link>

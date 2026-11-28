@@ -36,6 +36,11 @@ export const auth = {
       },
     }),
   signOut: () => supabase.auth.signOut(),
+  resendConfirmation: (email: string) => supabase.auth.resend({
+    type: 'signup',
+    email,
+    options: { emailRedirectTo: authRedirectTo('/') },
+  }),
   resetPassword: (email: string) => supabase.auth.resetPasswordForEmail(email, {
     redirectTo: authRedirectTo('/reset-password'),
   }),
