@@ -16,7 +16,7 @@ export default function NavigationBar() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
-  const authPage = ['/login', '/register', '/forgot-password'].includes(pathname)
+  const authPage = ['/login', '/register', '/forgot-password', '/reset-password'].includes(pathname)
 
   const handleSignOut = async () => {
     await signOut()

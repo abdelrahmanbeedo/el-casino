@@ -17,12 +17,26 @@ export const supabase = createClient(url || 'https://placeholder.supabase.co', k
 
 export const isSupabaseConfigured = Boolean(url && key)
 
+const authRedirectTo = (path: string) => {
+  const origin = typeof window === 'undefined' ? 'https://el-casino-one.vercel.app' : window.location.origin
+  return `${origin}${path}`
+}
+
 export const auth = {
   getSession: () => supabase.auth.getSession(),
   onAuthStateChanged: (callback: (session: any) => void) => supabase.auth.onAuthStateChange((_event, session) => callback(session)),
   signIn: (email: string, password: string) => supabase.auth.signInWithPassword({ email, password }),
   signUp: (email: string, password: string, username: string) =>
-    supabase.auth.signUp({ email, password, options: { data: { username, display_name: username } } }),
+    supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { username, display_name: username },
+        emailRedirectTo: authRedirectTo('/'),
+      },
+    }),
   signOut: () => supabase.auth.signOut(),
-  resetPassword: (email: string) => supabase.auth.resetPasswordForEmail(email),
+  resetPassword: (email: string) => supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: authRedirectTo('/reset-password'),
+  }),
 }

@@ -12,6 +12,7 @@ import GroupJoin from './pages/GroupJoin'
 import Groups from './pages/Groups'
 import Leaderboard from './pages/Leaderboard'
 import Profile from './pages/Profile'
+import ResetPassword from './pages/ResetPassword'
 import Wallet from './pages/Wallet'
 
 function Loading() {
@@ -46,6 +47,7 @@ function AppRoutes() {
       <Route path="/login" element={<Auth mode="login" />} />
       <Route path="/register" element={<Auth mode="register" />} />
       <Route path="/forgot-password" element={<Auth mode="forgot" />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
 
       <Route path="/" element={<Protected><Shell><Dashboard /></Shell></Protected>} />
       <Route path="/groups" element={<Protected><Shell><Groups /></Shell></Protected>} />
