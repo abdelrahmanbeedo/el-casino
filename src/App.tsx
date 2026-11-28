@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import BottomNav from './components/layout/bottom-nav'
+import InstallPrompt from './components/layout/install-prompt'
 import NavigationBar from './components/layout/navigation-bar'
 import { AuthProvider, useAuth } from './hooks/useAuth'
 import Auth from './pages/Auth'
@@ -68,6 +69,7 @@ export default function App() {
   return (
     <AuthProvider>
       <AppRoutes />
+      <InstallPrompt />
     </AuthProvider>
   )
 }
