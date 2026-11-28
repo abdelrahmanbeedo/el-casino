@@ -18,7 +18,7 @@ import Wallet from './pages/Wallet'
 function Loading() {
   return (
     <div className="loading-screen">
-      <span className="brand-mark" aria-hidden="true">E</span>
+      <img className="brand-mark" src="/favicon.png" alt="" aria-hidden="true" />
       <p className="eyebrow">Loading EL-CASINO</p>
     </div>
   )

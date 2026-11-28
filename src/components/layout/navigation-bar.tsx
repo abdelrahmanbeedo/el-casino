@@ -30,7 +30,7 @@ export default function NavigationBar() {
       <a className="skip-link" href="#main">Skip to content</a>
       <nav className="wrap site-nav" aria-label="Main navigation">
         <Link to="/" className="brand" onClick={() => setOpen(false)}>
-          <span className="brand-mark" aria-hidden="true">E</span>
+          <img className="brand-mark" src="/favicon.png" alt="" aria-hidden="true" />
           <span className="brand-name">EL-CASINO</span>
         </Link>
 
